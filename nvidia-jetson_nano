@@ -1,5 +1,5 @@
 set arch arm64
-set kernel 7.3
+set kernel 7.4
 include frag/general
 
 include frag/fs/nfs

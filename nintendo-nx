@@ -1,5 +1,5 @@
 set arch arm64
-set kernel 7.3
+set kernel 7.4
 include frag/general
 
 include frag/fs/nfs
@@ -43,7 +43,7 @@ CONFIG_NINTENDO_FF=y
 
 # gpu
 ## drm
-CONFIG_DRM_PANEL_JDI_LPM062M326A=m
+CONFIG_DRM_PANEL_NINTENDO_SWITCH=m
 CONFIG_BACKLIGHT_PWM=m
 
 # audio
