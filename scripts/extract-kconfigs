@@ -159,7 +159,7 @@ def process_file(file):
                                     tab_count = count_whitespace(lines[i])
                             i += 1
                         i -= 1
-                    case "def_bool" | "def_tristate":
+                    case "def_bool" | "def_tristate" | "def_string":
                         block["value_type"] = elms[0][4:]
                     case "select" | "depends" | "imply" | "visible" | "modules" | "transitional":
                         pass
