@@ -1,5 +1,7 @@
 # Kernel Features {
-    CONFIG_CPU_LITTLE_ENDIAN=y
+    if $kernel < 7.4
+        CONFIG_CPU_LITTLE_ENDIAN=y
+    fi
     CONFIG_SCHED_MC=y
     CONFIG_SCHED_CLUSTER=y
     CONFIG_SCHED_SMT=y
