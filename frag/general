@@ -339,6 +339,7 @@ CONFIG_NET=y
     # HID_SUPPORT {
         CONFIG_HID=y
         # HID {
+            CONFIG_UHID=m
             CONFIG_HID_GENERIC=m
         # } HID
 
