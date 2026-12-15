@@ -29,6 +29,12 @@ CONFIG_PERF_EVENTS_AMD_UNCORE=m
 include frag/drivers/acpi
 CONFIG_ACPI_EC=y # PNP0C09
 
+# extra
+CONFIG_TUN=m
+CONFIG_NTSYNC=m
+
+include frag/extra/gentoo
+
 ### drivers ###
 # pci
 include frag/drivers/pci
@@ -133,8 +139,3 @@ include frag/fs/btrfs
 include frag/fs/squashfs
 include frag/fs/iso9660
 CONFIG_HFSPLUS_FS=m
-
-CONFIG_TUN=m
-CONFIG_NTSYNC=m
-
-include frag/extra/gentoo
