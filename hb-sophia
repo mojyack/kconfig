@@ -39,6 +39,9 @@ CONFIG_PERF_EVENTS_INTEL_CSTATE=m
 include frag/drivers/acpi
 CONFIG_INTEL_IDLE=y
 
+# extra
+CONFIG_TUN=m
+
 include frag/fs/nfs
 include frag/extra/gentoo
 
