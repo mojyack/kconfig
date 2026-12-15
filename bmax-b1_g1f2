@@ -1,4 +1,5 @@
 set arch amd64
+set kernel 6.18
 include frag/general
 
 # arch
@@ -120,6 +121,8 @@ include frag/drivers/sound/usb
 
 # usb
 CONFIG_USB_XHCI_HCD=m
+CONFIG_USB_SERIAL=m
+CONFIG_USB_SERIAL_CP210X=m
 
 # mmc
 CONFIG_MMC=y
