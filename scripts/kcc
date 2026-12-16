@@ -23,6 +23,24 @@ def lookup_defs(raw):
     return defs[name]
 
 
+def parse_version(raw):
+    try:
+        return tuple(int(part) for part in raw.split("."))
+    except ValueError:
+        raise ValueError(f"not a version number: {raw}")
+
+
+# compare dotted version numbers part by part as integers, so that 7.10 > 7.9.
+# missing parts are treated as 0 (7.4 == 7.4.0)
+def compare_versions(lhs, rhs):
+    lhs = parse_version(lhs)
+    rhs = parse_version(rhs)
+    length = max(len(lhs), len(rhs))
+    lhs += (0,) * (length - len(lhs))
+    rhs += (0,) * (length - len(rhs))
+    return (lhs > rhs) - (lhs < rhs)
+
+
 def process_file(file):
     if file in included:
         return
@@ -56,13 +74,13 @@ def process_file(file):
                 if op == "==":
                     cond = lhs == rhs
                 elif op == ">=":
-                    cond = float(lhs) >= float(rhs)
+                    cond = compare_versions(lhs, rhs) >= 0
                 elif op == "<=":
-                    cond = float(lhs) <= float(rhs)
+                    cond = compare_versions(lhs, rhs) <= 0
                 elif op == ">":
-                    cond = float(lhs) > float(rhs)
+                    cond = compare_versions(lhs, rhs) > 0
                 elif op == "<":
-                    cond = float(lhs) < float(rhs)
+                    cond = compare_versions(lhs, rhs) < 0
                 else:
                     raise RuntimeError(f"unknown operator {op}")
                 if not cond:
