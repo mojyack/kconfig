@@ -1,32 +1,32 @@
 v=7.1.13
+# updated automatically by ~/build/gentoo-maintenance (scripts/kernel/mnt-pocket-reform.remote.zsh).
+# the steps below are what the script does.
 
 # download files
-curl -OL https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-$v.tar.xz
-tar -xf linux-$v.tar.xz
-git clone --depth=1 https://source.mnt.re/reform/reform-debian-packages.git
-git clone --depth=1 https://source.mnt.re/reform/reform-tools.git
+# since 7.2, mnt patches are maintained as branches of https://source.mnt.re/reform/linux.git
+# (reform-debian-packages/linux/patchesX.Y stops at 7.1). only versions with a released mnt-v<ver> branch are used:
+#   git ls-remote --branches https://source.mnt.re/reform/linux.git | grep mnt-v
+# the branch already contains the dts (rk3588-mnt-pocket-reform.dts) and the drivers (mnt-sc, panel)
+git clone --branch mnt-v$v --single-branch --depth 200 https://source.mnt.re/reform/linux.git mnt-v$v
 
 # patches
-cd linux-$v
+cd mnt-v$v
 # print firmware
 curl 'https://732852.bugs.gentoo.org/attachment.cgi?id=649432' | patch -p1
-# mnt patches
-for patch in ../reform-debian-packages/linux/patches${v%.*}/rk3588-mnt-reform2/*.patch \
-             ../reform-debian-packages/linux/patches${v%.*}/imx8mp-mnt-pocket-reform/pocket-panel/*.patch \
-             ../reform-debian-packages/linux/patches${v%.*}/meson-g12b-bananapi-cm4-mnt-pocket-reform/*.patch \
-             ../reform-debian-packages/linux/patches${v%.*}/sc/*.patch \
-             ; do
-    patch -p1 < "$patch" || break
-done
-# add dtb
-cp ../reform-debian-packages/linux/rk3588-mnt-pocket-reform.dts arch/arm64/boot/dts/rockchip
-echo 'dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3588-mnt-pocket-reform.dtb' >>  arch/arm64/boot/dts/rockchip/Makefile
+
+# config
+# see ../regular-update for source setup. the hardware support is developing, so also check
+# - devicetree nodes newly enabled (compare the old/new dtb with dtc -I dtb -O dts); a node referencing
+#   a device without a driver (e.g. an iommu) defers the probe forever
+#     python3 $repo/scripts/driver-analyzers/analyze-dt . arch/arm64/boot/dts/rockchip/rk3588-mnt-pocket-reform.dts $W/.config
+# - symbols enabled in the old config that disappeared (renamed or merged)
 
 # build
-# see ../regular-update for source setup
 kmake Image &&
 kmake modules &&
-kmake dtbs &&
+kmake rockchip/rk3588-mnt-pocket-reform.dtb &&
 rkmake modules_install &&
-doas cp $W/arch/arm64/boot/Image $D/boot/vmlinuz &&
-doas cp $W/arch/arm64/boot/dts/rockchip/rk3588-mnt-pocket-reform.dtb $D/boot/dtb
+doas mkdir -p $D/boot/${v%.*} &&
+doas cp $W/arch/arm64/boot/Image $D/boot/${v%.*}/vmlinuz &&
+doas cp $W/arch/arm64/boot/dts/rockchip/rk3588-mnt-pocket-reform.dtb $D/boot/${v%.*}/dtb
+# then add a label gentoo-${v%.*} to $D/boot/extlinux/extlinux.conf and make it DEFAULT
