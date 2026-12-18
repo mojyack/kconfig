@@ -1,5 +1,5 @@
 set arch arm64
-set kernel 7.1
+set kernel 7.3
 include frag/general
 
 # arch
